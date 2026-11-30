@@ -124,6 +124,28 @@ export class GoogleCloudStorageProvider implements StorageProvider {
         });
         return url;
     }
+
+    async prepareUpload(path: string, contentType: string, size: number, md5Hash: string) {
+        const file = this.storage.bucket(this.bucketName).file(path);
+        const existing = await file.getMetadata().then(([metadata]) => metadata).catch((error: unknown) => {
+            if (typeof error === 'object' && error !== null && 'code' in error && error.code === 404) {
+                return null;
+            }
+            throw error;
+        });
+
+        if (existing) {
+            return Number(existing.size) === size && existing.md5Hash === md5Hash
+                ? { status: 'exists' as const }
+                : { status: 'conflict' as const };
+        }
+
+        const [url] = await file.createResumableUpload({
+            preconditionOpts: { ifGenerationMatch: 0 },
+            metadata: { contentType, contentLength: size, md5Hash },
+        });
+        return { status: 'upload' as const, url };
+    }
 }
 
 // Singleton instance

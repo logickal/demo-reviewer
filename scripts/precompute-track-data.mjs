@@ -3,13 +3,13 @@
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-
-const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.ogg'];
+import { audioContentType } from '../src/lib/upload-files.mjs';
 
 const parseArgs = () => {
   const args = process.argv.slice(2);
   const options = {
     input: '',
+    output: '',
     scale: 256,
     overwrite: false,
     runningOrder: true,
@@ -19,6 +19,9 @@ const parseArgs = () => {
     const arg = args[i];
     if (arg === '--input' || arg === '--dir') {
       options.input = args[i + 1] || '';
+      i += 1;
+    } else if (arg === '--output') {
+      options.output = args[i + 1] || '';
       i += 1;
     } else if (arg === '--scale') {
       options.scale = Number(args[i + 1] || '256');
@@ -142,14 +145,12 @@ const generateTrackData = async (filePath, scale) =>
     });
   });
 
-const isAudioFile = (name) => AUDIO_EXTENSIONS.some((ext) => name.toLowerCase().endsWith(ext));
-
 const walkDirectories = async (rootDir) => {
   const directories = [];
 
   const walk = async (currentPath) => {
     const entries = await fs.readdir(currentPath, { withFileTypes: true });
-    const audioFiles = entries.filter((entry) => entry.isFile() && isAudioFile(entry.name));
+    const audioFiles = entries.filter((entry) => entry.isFile() && audioContentType(entry.name));
     if (audioFiles.length > 0) {
       directories.push({
         dirPath: currentPath,
@@ -185,7 +186,7 @@ const main = async () => {
   const options = parseArgs();
   if (!options.input) {
     console.error(
-      'Usage: node scripts/precompute-track-data.mjs --input <directory> [--scale 256] [--overwrite] [--no-running-order]'
+      'Usage: node scripts/precompute-track-data.mjs --input <directory> [--output <directory>] [--scale 256] [--overwrite] [--no-running-order]'
     );
     process.exitCode = 1;
     return;
@@ -209,11 +210,15 @@ const main = async () => {
 
   for (const { dirPath, files } of directories) {
     console.log(`\nProcessing ${dirPath}`);
+    const outputDir = options.output
+      ? path.resolve(options.output, path.relative(inputPath, dirPath))
+      : dirPath;
+    if (options.output) await fs.mkdir(outputDir, { recursive: true });
 
     const sortedFiles = [...files].sort((a, b) => a.localeCompare(b));
     for (const name of sortedFiles) {
       const filePath = path.join(dirPath, name);
-      const trackDataPath = `${filePath}.track-data.v2.json`;
+      const trackDataPath = path.join(outputDir, `${name}.track-data.v2.json`);
 
       try {
         if (!options.overwrite) {
@@ -235,14 +240,15 @@ const main = async () => {
         peaks,
         sampleRate,
         scale: options.scale,
-        generatedAt: new Date().toISOString(),
       };
+      // Staged sidecars must be byte-identical when retrying the same upload.
+      if (!options.output) payload.generatedAt = new Date().toISOString();
 
       await fs.writeFile(trackDataPath, `${JSON.stringify(payload, null, 2)}\n`);
     }
 
     if (options.runningOrder) {
-      const runningOrderPath = path.join(dirPath, 'running-order.v2.json');
+      const runningOrderPath = path.join(outputDir, 'running-order.v2.json');
       const wrote = await writeJsonIfNeeded(
         runningOrderPath,
         { playlist: sortedFiles },
