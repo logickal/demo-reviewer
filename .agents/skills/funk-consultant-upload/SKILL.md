@@ -1,6 +1,6 @@
 ---
 name: funk-consultant-upload
-description: Upload local WAV, MP3, or Ogg demos and their review metadata to Offnominal Funk Consultant. Use when asked to add audio to Funk Consultant or publish a demo folder for review.
+description: Upload local WAV, MP3, M4A, or Ogg demos and their review metadata to Offnominal Funk Consultant. Use when asked to add audio to Funk Consultant or publish a demo folder for review.
 ---
 
 # Upload to Funk Consultant

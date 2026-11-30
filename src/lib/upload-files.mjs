@@ -1,6 +1,7 @@
 const audioTypes = new Map([
   ['wav', 'audio/wav'],
   ['mp3', 'audio/mpeg'],
+  ['m4a', 'audio/mp4'],
   ['ogg', 'audio/ogg'],
 ]);
 

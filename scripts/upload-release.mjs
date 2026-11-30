@@ -163,7 +163,7 @@ async function main() {
   }
   const source = path.resolve(values.source);
   const audio = await collectAudio(source);
-  if (!audio.length) throw new Error('No WAV, MP3, or Ogg files found');
+  if (!audio.length) throw new Error('No WAV, MP3, M4A, or Ogg files found');
 
   const sidecars = audio.map((name) => `${name}.track-data.v2.json`);
   const runningOrders = [...new Set(audio.map((name) => path.posix.join(path.posix.dirname(name), 'running-order.v2.json')))];

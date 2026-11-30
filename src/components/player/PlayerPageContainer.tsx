@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { OnDragEndResponder } from '@hello-pangea/dnd';
 import { useParams, useSearchParams } from 'next/navigation';
+import { audioContentType } from '@/lib/upload-files.mjs';
 
 import FolderView from './FolderView';
 import PlayerView from './PlayerView';
@@ -146,7 +147,7 @@ const PlayerPageContainer = () => {
       ) as Promise<{ playlist: string[] } | null>,
     ]).then(([filesData, orderData]) => {
       const allFiles = filesData.files || [];
-      const audioFiles = allFiles.filter((f) => f.type === 'file' && f.name.match(/\.(mp3|wav|ogg)$/i));
+      const audioFiles = allFiles.filter((f) => f.type === 'file' && audioContentType(f.name));
       const subDirectories = allFiles.filter((f) => f.type === 'directory');
 
       if (audioFiles.length > 0) {

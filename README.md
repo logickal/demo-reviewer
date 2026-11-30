@@ -59,7 +59,7 @@ npm run upload-release -- --source '/path/to/audio folder' --destination 'Artist
 npm run upload-release -- --source '/path/to/audio folder' --destination 'Artist/Release'
 ```
 
-The destination is relative to `!RELEASES/`. The uploader preserves WAV, MP3, and Ogg filenames and nested folders. It generates waveform and running-order JSON in a temporary directory. Existing objects with the same size and checksum are skipped. A different object at an intended path stops the run. If a run is interrupted, rerun the same command to pick up completed files. Use a new destination when publishing a revised set that would change existing objects.
+The destination is relative to `!RELEASES/`. The uploader preserves WAV, MP3, M4A, and Ogg filenames and nested folders. It generates waveform and running-order JSON in a temporary directory. Existing objects with the same size and checksum are skipped. A different object at an intended path stops the run. If a run is interrupted, rerun the same command to pick up completed files. Use a new destination when publishing a revised set that would change existing objects.
 
 Funk Consultant authenticates and opens Google Cloud Storage sessions using the configured GCS bucket and credentials. The server identity needs `storage.objects.get` and `storage.objects.create` for the target objects. Audio and review metadata go directly from the uploader to Google Cloud Storage. `FUNK_CONSULTANT_URL` overrides the default production origin for local or staging verification.
 
